@@ -29,6 +29,8 @@ import { pascalCase } from "scule";
 
 ## Utils
 
+The case-conversion helpers also accept arrays of pre-split words instead of strings. This lets you control word boundaries independently of case conversion.
+
 ### `pascalCase(str, opts?: { normalize })`
 
 Splits string and joins by PascalCase convention:
@@ -49,14 +51,22 @@ camelCase("foo-bar_baz");
 // fooBarBaz
 ```
 
-### `kebabCase(str)`
+### `kebabCase(str, joiner?)`
 
 Splits string and joins by kebab-case convention:
 
 ```ts
 kebabCase("fooBar_Baz");
 // foo-bar-baz
+
+kebabCase(["Foo", "Bar"], ".");
+// foo.bar
+
+kebabCase(splitByCase("A string with Spaces", [" ", "-", "_", "/", "."]));
+// a-string-with-spaces
 ```
+
+The optional `joiner` defaults to `"-"`. Use `splitByCase` with explicit separators when you need custom word boundaries before converting.
 
 **Notice:** It does **not** preserve case.
 
@@ -120,6 +130,7 @@ lowerFirst("Hello world!");
 ### `splitByCase(str, splitters?)`
 
 - Splits string by the splitters provided (default: `['-', '_', '/', '.']`)
+- A supplied splitter array replaces the defaults; include any default separators you still want to split on.
 - Splits when case changes from lower to upper or upper to lower
 - Ignores numbers for case changes
 - Case is preserved in returned value
