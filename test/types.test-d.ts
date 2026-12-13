@@ -23,6 +23,8 @@ describe("SplitByCase", () => {
     ]);
     assertType<SplitByCase<" foo">>(["", "foo"]);
     assertType<SplitByCase<" Foo">>(["", "Foo"]);
+    assertType<SplitByCase<" _Foo/">>(["", "", "Foo", ""]);
+    assertType<SplitByCase<"foo ">>(["foo", ""]);
     assertType<SplitByCase<"-foo">>(["", "foo"]);
     assertType<SplitByCase<"foo--bar-Baz">>(["foo", "", "bar", "Baz"]);
     assertType<SplitByCase<"foo123-bar">>(["foo123", "bar"]);
@@ -99,6 +101,8 @@ describe("JoinByCase", () => {
     assertType<JoinByCase<"foo", "-">>("foo");
     assertType<JoinByCase<" foo", "-">>("-foo");
     assertType<JoinByCase<"--Foo", "-">>("--foo");
+    assertType<JoinByCase<" _Foo/", "-">>("--foo-");
+    assertType<JoinByCase<"foo ", "-">>("foo-");
     assertType<JoinByCase<"FooBARb", "-">>("foo-ba-rb");
     assertType<JoinByCase<"foo_bar-baz/qux", "-">>("foo-bar-baz-qux");
   });

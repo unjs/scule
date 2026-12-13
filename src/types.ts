@@ -60,14 +60,16 @@ export type SplitByCase<
         : SplitByCase<R, Separator, [F]>
       : LastOfArray<Accumulator> extends string
         ? R extends ""
-          ? SplitByCase<
-              R,
-              Separator,
-              [
-                ...RemoveLastOfArray<Accumulator>,
-                `${LastOfArray<Accumulator>}${F}`,
-              ]
-            >
+          ? F extends Separator
+            ? [...Accumulator, ""]
+            : SplitByCase<
+                R,
+                Separator,
+                [
+                  ...RemoveLastOfArray<Accumulator>,
+                  `${LastOfArray<Accumulator>}${F}`,
+                ]
+              >
           : SameLetterCase<F, FirstOfString<R>> extends true
             ? F extends Separator
               ? FirstOfString<R> extends Separator
