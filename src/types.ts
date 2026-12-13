@@ -28,10 +28,14 @@ type JoinLowercaseWords<
   T extends readonly string[],
   Joiner extends string,
   Accumulator extends string = "",
+  Started extends boolean = false,
 > = T extends readonly [infer F extends string, ...infer R extends string[]]
-  ? Accumulator extends ""
-    ? JoinLowercaseWords<R, Joiner, `${Accumulator}${Lowercase<F>}`>
-    : JoinLowercaseWords<R, Joiner, `${Accumulator}${Joiner}${Lowercase<F>}`>
+  ? JoinLowercaseWords<
+      R,
+      Joiner,
+      `${Accumulator}${Started extends true ? Joiner : ""}${Lowercase<F>}`,
+      true
+    >
   : Accumulator;
 
 type LastOfArray<T extends any[]> = T extends [...any, infer R] ? R : never;
@@ -93,7 +97,13 @@ export type SplitByCase<
                     FirstOfString<R>,
                   ]
                 >
-              : SplitByCase<R, Separator, [...Accumulator, F]>
+              : SplitByCase<
+                  R,
+                  Separator,
+                  Accumulator extends [...infer Words, ""]
+                    ? [...Words, F]
+                    : [...Accumulator, F]
+                >
         : never
     : Accumulator extends []
       ? T extends ""

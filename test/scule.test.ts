@@ -22,6 +22,7 @@ describe("splitByCase", () => {
     ["foo_bar-baz/qux", ["foo", "bar", "baz", "qux"]],
     ["A string with Spaces", ["A", "string", "with", "Spaces"]],
     [" foo", ["", "foo"]],
+    [" Foo", ["", "Foo"]],
     ["-foo", ["", "foo"]],
     ["foo--bar-Baz", ["foo", "", "bar", "Baz"]],
     ["FOO_BAR", ["FOO", "BAR"]],
@@ -71,6 +72,8 @@ describe("kebabCase", () => {
   test.each([
     ["", ""],
     ["foo", "foo"],
+    [" foo", "-foo"],
+    ["--Foo", "--foo"],
     ["foo/Bar", "foo-bar"],
     ["foo-bAr", "foo-b-ar"],
     ["foo--bar", "foo--bar"],
