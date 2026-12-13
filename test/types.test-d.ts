@@ -1,4 +1,5 @@
 import { describe, test, assertType, expectTypeOf } from "vitest";
+import { flatCase, kebabCase, snakeCase } from "../src";
 import type {
   SplitByCase,
   PascalCase,
@@ -94,5 +95,13 @@ describe("JoinByCase", () => {
 
   test("array", () => {
     assertType<JoinByCase<["Foo", "Bar"], "-">>("foo-bar");
+  });
+
+  test("returns string for tuples with an open-ended rest", () => {
+    const tokens: readonly ["Foo", ...string[]] = ["Foo", "Bar"];
+    expectTypeOf(kebabCase(tokens)).toEqualTypeOf<string>();
+    expectTypeOf(snakeCase(tokens)).toEqualTypeOf<string>();
+    expectTypeOf(flatCase(tokens)).toEqualTypeOf<string>();
+    expectTypeOf(kebabCase(["Foo", "Bar"] as const)).toEqualTypeOf<"foo-bar">();
   });
 });
