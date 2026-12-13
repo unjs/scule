@@ -65,6 +65,13 @@ describe("camelCase", () => {
 });
 
 describe("kebabCase", () => {
+  test("joins all entries in an open-ended tuple", () => {
+    const tokens: readonly ["Foo", ...string[]] = ["Foo", "Bar"];
+    expect(kebabCase(tokens)).toBe("foo-bar");
+    expect(snakeCase(tokens)).toBe("foo_bar");
+    expect(flatCase(tokens)).toBe("foobar");
+  });
+
   test.each([
     ["", ""],
     ["foo", "foo"],

@@ -101,15 +101,15 @@ export type SplitByCase<
 
 export type JoinByCase<T, Joiner extends string> = string extends T
   ? string
-  : string[] extends T
-    ? string
-    : T extends string
-      ? SplitByCase<T> extends readonly string[]
-        ? JoinLowercaseWords<SplitByCase<T>, Joiner>
-        : never
-      : T extends readonly string[]
-        ? JoinLowercaseWords<T, Joiner>
-        : never;
+  : T extends string
+    ? SplitByCase<T> extends readonly string[]
+      ? JoinLowercaseWords<SplitByCase<T>, Joiner>
+      : never
+    : T extends readonly string[]
+      ? number extends T["length"]
+        ? string
+        : JoinLowercaseWords<T, Joiner>
+      : never;
 
 export type PascalCase<
   T,
