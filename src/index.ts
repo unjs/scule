@@ -81,11 +81,19 @@ export function splitByCase<
 }
 
 export function upperFirst<S extends string>(str: S): Capitalize<S> {
-  return (str ? str[0].toUpperCase() + str.slice(1) : "") as Capitalize<S>;
+  if (!str) {
+    return "" as Capitalize<S>;
+  }
+  const first = String.fromCodePoint(str.codePointAt(0)!);
+  return (first.toUpperCase() + str.slice(first.length)) as Capitalize<S>;
 }
 
 export function lowerFirst<S extends string>(str: S): Uncapitalize<S> {
-  return (str ? str[0].toLowerCase() + str.slice(1) : "") as Uncapitalize<S>;
+  if (!str) {
+    return "" as Uncapitalize<S>;
+  }
+  const first = String.fromCodePoint(str.codePointAt(0)!);
+  return (first.toLowerCase() + str.slice(first.length)) as Uncapitalize<S>;
 }
 
 export function pascalCase(): "";

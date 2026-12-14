@@ -93,6 +93,7 @@ describe("upperFirst", () => {
     ["", ""],
     ["foo", "Foo"],
     ["Foo", "Foo"],
+    ["𐐨abc", "𐐀abc"],
   ])("%s => %s", (input, expected) => {
     expect(upperFirst(input)).toMatchObject(expected);
   });
@@ -103,6 +104,7 @@ describe("lowerFirst", () => {
     ["", ""],
     ["foo", "foo"],
     ["Foo", "foo"],
+    ["𐐀abc", "𐐨abc"],
   ])("%s => %s", (input, expected) => {
     expect(lowerFirst(input)).toMatchObject(expected);
   });
