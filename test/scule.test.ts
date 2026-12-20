@@ -10,6 +10,7 @@ import {
   trainCase,
   flatCase,
   titleCase,
+  isUppercase,
 } from "../src";
 
 describe("splitByCase", () => {
@@ -38,6 +39,24 @@ describe("splitByCase", () => {
     } else {
       expect(splitByCase(input)).toMatchObject(expected);
     }
+  });
+});
+
+describe("isUppercase", () => {
+  test.each([
+    ["", false],
+    ["a", false],
+    ["A", true],
+    ["0", undefined],
+    ["_", false],
+    [" ", false],
+    ["É", true],
+    ["é", false],
+    ["A1", undefined],
+    ["Ab", true],
+    ["aB", true],
+  ])("%s => %s", (input, expected) => {
+    expect(isUppercase(input)).toBe(expected);
   });
 });
 
