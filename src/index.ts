@@ -13,7 +13,18 @@ const NUMBER_CHAR_RE = /\d/;
 const STR_SPLITTERS = ["-", "_", "/", "."] as const;
 
 export function isUppercase(char = ""): boolean | undefined {
-  if (NUMBER_CHAR_RE.test(char)) {
+  if (char.length === 1) {
+    const code = char.codePointAt(0) ?? 0;
+    if (code >= 48 && code <= 57) {
+      return undefined;
+    }
+    if (code >= 65 && code <= 90) {
+      return true;
+    }
+    if (code <= 127) {
+      return false;
+    }
+  } else if (NUMBER_CHAR_RE.test(char)) {
     return undefined;
   }
   return char !== char.toLowerCase();
