@@ -28,10 +28,16 @@ type JoinLowercaseWords<
   T extends readonly string[],
   Joiner extends string,
   Accumulator extends string = "",
+  Started extends boolean = false,
 > = T extends readonly [infer F extends string, ...infer R extends string[]]
-  ? Accumulator extends ""
-    ? JoinLowercaseWords<R, Joiner, `${Accumulator}${Lowercase<F>}`>
-    : JoinLowercaseWords<R, Joiner, `${Accumulator}${Joiner}${Lowercase<F>}`>
+  ? JoinLowercaseWords<
+      R,
+      Joiner,
+      Started extends true
+        ? `${Accumulator}${Joiner}${Lowercase<F>}`
+        : `${Accumulator}${Lowercase<F>}`,
+      true
+    >
   : Accumulator;
 
 type LastOfArray<T extends any[]> = T extends [...any, infer R] ? R : never;
@@ -43,7 +49,42 @@ export type CaseOptions = {
   normalize?: boolean;
 };
 
-export type SplitByCase<
+type TrimEndSpace<S extends string> = S extends `${infer R}${
+  | " "
+  | "\t"
+  | "\n"
+  | "\r"
+  | "\u000B"
+  | "\u000C"
+  | "\u00A0"
+  | "\u1680"
+  | "\u2000"
+  | "\u2001"
+  | "\u2002"
+  | "\u2003"
+  | "\u2004"
+  | "\u2005"
+  | "\u2006"
+  | "\u2007"
+  | "\u2008"
+  | "\u2009"
+  | "\u200A"
+  | "\u2028"
+  | "\u2029"
+  | "\u202F"
+  | "\u205F"
+  | "\u3000"
+  | "\uFEFF"}`
+  ? TrimEndSpace<R>
+  : S;
+type TrimParts<T> = T extends readonly [
+  infer F extends string,
+  ...infer R extends readonly string[],
+]
+  ? [TrimEndSpace<F>, ...TrimParts<R>]
+  : T;
+
+type SplitByCaseInternal<
   T,
   Separator extends string = Splitter,
   Accumulator extends unknown[] = [],
@@ -51,10 +92,10 @@ export type SplitByCase<
   ? string[]
   : T extends `${infer F}${infer R}`
     ? [LastOfArray<Accumulator>] extends [never]
-      ? SplitByCase<R, Separator, [F]>
+      ? SplitByCaseInternal<R, Separator, [F]>
       : LastOfArray<Accumulator> extends string
         ? R extends ""
-          ? SplitByCase<
+          ? SplitByCaseInternal<
               R,
               Separator,
               [
@@ -65,15 +106,15 @@ export type SplitByCase<
           : SameLetterCase<F, FirstOfString<R>> extends true
             ? F extends Separator
               ? FirstOfString<R> extends Separator
-                ? SplitByCase<R, Separator, [...Accumulator, ""]>
+                ? SplitByCaseInternal<R, Separator, [...Accumulator, ""]>
                 : IsUpper<FirstOfString<R>> extends true
-                  ? SplitByCase<
+                  ? SplitByCaseInternal<
                       RemoveFirstOfString<R>,
                       Separator,
                       [...Accumulator, FirstOfString<R>]
                     >
-                  : SplitByCase<R, Separator, [...Accumulator, ""]>
-              : SplitByCase<
+                  : SplitByCaseInternal<R, Separator, [...Accumulator, ""]>
+              : SplitByCaseInternal<
                   R,
                   Separator,
                   [
@@ -82,7 +123,7 @@ export type SplitByCase<
                   ]
                 >
             : IsLower<F> extends true
-              ? SplitByCase<
+              ? SplitByCaseInternal<
                   RemoveFirstOfString<R>,
                   Separator,
                   [
@@ -91,13 +132,17 @@ export type SplitByCase<
                     FirstOfString<R>,
                   ]
                 >
-              : SplitByCase<R, Separator, [...Accumulator, F]>
+              : SplitByCaseInternal<R, Separator, [...Accumulator, F]>
         : never
     : Accumulator extends []
       ? T extends ""
         ? []
         : string[]
       : Accumulator;
+
+export type SplitByCase<T, Separator extends string = Splitter> = TrimParts<
+  SplitByCaseInternal<T, Separator>
+>;
 
 export type JoinByCase<T, Joiner extends string> = string extends T
   ? string

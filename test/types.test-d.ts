@@ -4,6 +4,7 @@ import type {
   PascalCase,
   CamelCase,
   JoinByCase,
+  KebabCase,
 } from "../src/types";
 
 describe("SplitByCase", () => {
@@ -22,6 +23,17 @@ describe("SplitByCase", () => {
     assertType<SplitByCase<"FOOBar">>(["FOO", "Bar"]);
     assertType<SplitByCase<"ALink">>(["A", "Link"]);
     assertType<SplitByCase<"FOO_BAR">>(["FOO", "BAR"]);
+  });
+
+  test("space separated input", () => {
+    assertType<SplitByCase<"Hello World">>(["Hello", "World"]);
+    assertType<SplitByCase<"foo bar">>(["foo bar"]);
+    assertType<SplitByCase<"Hello ">>(["Hello"]);
+    assertType<KebabCase<"Hello World">>("hello-world");
+    assertType<CamelCase<"Hello World">>("helloWorld");
+    assertType<SplitByCase<"foo\u00A0">>(["foo"]);
+    assertType<KebabCase<"foo\u00A0">>("foo");
+    assertType<KebabCase<" -foo">>("-foo");
   });
 
   test("custom splitters", () => {

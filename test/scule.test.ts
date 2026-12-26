@@ -55,6 +55,51 @@ describe("pascalCase", () => {
   });
 });
 
+describe("space separated input", () => {
+  test.each([
+    ["Foo Bar", ["Foo", "Bar"]],
+    ["Hello World", ["Hello", "World"]],
+    ["foo Bar", ["foo", "Bar"]],
+    ["Foo  Bar", ["Foo", "Bar"]],
+    ["Hello ", ["Hello"]],
+    ["foo\u00A0", ["foo"]],
+    ["foo bar", ["foo bar"]],
+  ])(
+    "splitByCase(%s) drops trailing whitespace from a part",
+    (input, expected) => {
+      expect(splitByCase(input)).toEqual(expected);
+    },
+  );
+
+  test.each([
+    ["Foo Bar", "foo-bar", "foo_bar", "FooBar", "fooBar", "Foo-Bar", "Foo Bar"],
+    [
+      "Hello World",
+      "hello-world",
+      "hello_world",
+      "HelloWorld",
+      "helloWorld",
+      "Hello-World",
+      "Hello World",
+    ],
+  ])(
+    "%s does not leak the space into any case",
+    (input, kebab, snake, pascal, camel, train, title) => {
+      expect(kebabCase(input)).toBe(kebab);
+      expect(snakeCase(input)).toBe(snake);
+      expect(pascalCase(input)).toBe(pascal);
+      expect(camelCase(input)).toBe(camel);
+      expect(trainCase(input)).toBe(train);
+      expect(titleCase(input)).toBe(title);
+    },
+  );
+
+  test("keeps an empty first part when the input starts with whitespace", () => {
+    expect(splitByCase(" -foo")).toEqual(["", "foo"]);
+    expect(kebabCase(" -foo")).toBe("-foo");
+  });
+});
+
 describe("camelCase", () => {
   test.each([
     ["FooBarBaz", "fooBarBaz"],
