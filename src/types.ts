@@ -43,7 +43,21 @@ export type CaseOptions = {
   normalize?: boolean;
 };
 
-export type SplitByCase<
+type TrimEndSpace<S extends string> = S extends `${infer R}${
+  | " "
+  | "\t"
+  | "\n"
+  | "\r"}`
+  ? TrimEndSpace<R>
+  : S;
+type TrimParts<T> = T extends readonly [
+  infer F extends string,
+  ...infer R extends readonly string[],
+]
+  ? [TrimEndSpace<F>, ...TrimParts<R>]
+  : T;
+
+type SplitByCaseInternal<
   T,
   Separator extends string = Splitter,
   Accumulator extends unknown[] = [],
@@ -51,10 +65,10 @@ export type SplitByCase<
   ? string[]
   : T extends `${infer F}${infer R}`
     ? [LastOfArray<Accumulator>] extends [never]
-      ? SplitByCase<R, Separator, [F]>
+      ? SplitByCaseInternal<R, Separator, [F]>
       : LastOfArray<Accumulator> extends string
         ? R extends ""
-          ? SplitByCase<
+          ? SplitByCaseInternal<
               R,
               Separator,
               [
@@ -65,15 +79,15 @@ export type SplitByCase<
           : SameLetterCase<F, FirstOfString<R>> extends true
             ? F extends Separator
               ? FirstOfString<R> extends Separator
-                ? SplitByCase<R, Separator, [...Accumulator, ""]>
+                ? SplitByCaseInternal<R, Separator, [...Accumulator, ""]>
                 : IsUpper<FirstOfString<R>> extends true
-                  ? SplitByCase<
+                  ? SplitByCaseInternal<
                       RemoveFirstOfString<R>,
                       Separator,
                       [...Accumulator, FirstOfString<R>]
                     >
-                  : SplitByCase<R, Separator, [...Accumulator, ""]>
-              : SplitByCase<
+                  : SplitByCaseInternal<R, Separator, [...Accumulator, ""]>
+              : SplitByCaseInternal<
                   R,
                   Separator,
                   [
@@ -82,7 +96,7 @@ export type SplitByCase<
                   ]
                 >
             : IsLower<F> extends true
-              ? SplitByCase<
+              ? SplitByCaseInternal<
                   RemoveFirstOfString<R>,
                   Separator,
                   [
@@ -91,13 +105,17 @@ export type SplitByCase<
                     FirstOfString<R>,
                   ]
                 >
-              : SplitByCase<R, Separator, [...Accumulator, F]>
+              : SplitByCaseInternal<R, Separator, [...Accumulator, F]>
         : never
     : Accumulator extends []
       ? T extends ""
         ? []
         : string[]
       : Accumulator;
+
+export type SplitByCase<T, Separator extends string = Splitter> = TrimParts<
+  SplitByCaseInternal<T, Separator>
+>;
 
 export type JoinByCase<T, Joiner extends string> = string extends T
   ? string

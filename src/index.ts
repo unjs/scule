@@ -75,7 +75,7 @@ export function splitByCase<
     previousSplitter = isSplitter;
   }
 
-  parts.push(buff);
+  parts.push(buff.trimEnd());
 
   return parts as SplitByCase<T, Separator[number]>;
 }

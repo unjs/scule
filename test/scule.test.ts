@@ -60,9 +60,15 @@ describe("space separated input", () => {
     ["Foo Bar", ["Foo", "Bar"]],
     ["Hello World", ["Hello", "World"]],
     ["foo Bar", ["foo", "Bar"]],
-  ])("splitByCase(%s) drops the space at the split", (input, expected) => {
-    expect(splitByCase(input)).toEqual(expected);
-  });
+    ["Foo  Bar", ["Foo", "Bar"]],
+    ["Hello ", ["Hello"]],
+    ["foo bar", ["foo bar"]],
+  ])(
+    "splitByCase(%s) drops trailing whitespace from a part",
+    (input, expected) => {
+      expect(splitByCase(input)).toEqual(expected);
+    },
+  );
 
   test.each([
     ["Foo Bar", "foo-bar", "foo_bar", "FooBar", "fooBar", "Foo-Bar", "Foo Bar"],
