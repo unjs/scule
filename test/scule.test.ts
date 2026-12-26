@@ -55,6 +55,39 @@ describe("pascalCase", () => {
   });
 });
 
+describe("space separated input", () => {
+  test.each([
+    ["Foo Bar", ["Foo", "Bar"]],
+    ["Hello World", ["Hello", "World"]],
+    ["foo Bar", ["foo", "Bar"]],
+  ])("splitByCase(%s) drops the space at the split", (input, expected) => {
+    expect(splitByCase(input)).toEqual(expected);
+  });
+
+  test.each([
+    ["Foo Bar", "foo-bar", "foo_bar", "FooBar", "fooBar", "Foo-Bar", "Foo Bar"],
+    [
+      "Hello World",
+      "hello-world",
+      "hello_world",
+      "HelloWorld",
+      "helloWorld",
+      "Hello-World",
+      "Hello World",
+    ],
+  ])(
+    "%s does not leak the space into any case",
+    (input, kebab, snake, pascal, camel, train, title) => {
+      expect(kebabCase(input)).toBe(kebab);
+      expect(snakeCase(input)).toBe(snake);
+      expect(pascalCase(input)).toBe(pascal);
+      expect(camelCase(input)).toBe(camel);
+      expect(trainCase(input)).toBe(train);
+      expect(titleCase(input)).toBe(title);
+    },
+  );
+});
+
 describe("camelCase", () => {
   test.each([
     ["FooBarBaz", "fooBarBaz"],
