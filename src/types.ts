@@ -28,10 +28,16 @@ type JoinLowercaseWords<
   T extends readonly string[],
   Joiner extends string,
   Accumulator extends string = "",
+  Started extends boolean = false,
 > = T extends readonly [infer F extends string, ...infer R extends string[]]
-  ? Accumulator extends ""
-    ? JoinLowercaseWords<R, Joiner, `${Accumulator}${Lowercase<F>}`>
-    : JoinLowercaseWords<R, Joiner, `${Accumulator}${Joiner}${Lowercase<F>}`>
+  ? JoinLowercaseWords<
+      R,
+      Joiner,
+      Started extends true
+        ? `${Accumulator}${Joiner}${Lowercase<F>}`
+        : `${Accumulator}${Lowercase<F>}`,
+      true
+    >
   : Accumulator;
 
 type LastOfArray<T extends any[]> = T extends [...any, infer R] ? R : never;
@@ -47,7 +53,28 @@ type TrimEndSpace<S extends string> = S extends `${infer R}${
   | " "
   | "\t"
   | "\n"
-  | "\r"}`
+  | "\r"
+  | "\u000B"
+  | "\u000C"
+  | "\u00A0"
+  | "\u1680"
+  | "\u2000"
+  | "\u2001"
+  | "\u2002"
+  | "\u2003"
+  | "\u2004"
+  | "\u2005"
+  | "\u2006"
+  | "\u2007"
+  | "\u2008"
+  | "\u2009"
+  | "\u200A"
+  | "\u2028"
+  | "\u2029"
+  | "\u202F"
+  | "\u205F"
+  | "\u3000"
+  | "\uFEFF"}`
   ? TrimEndSpace<R>
   : S;
 type TrimParts<T> = T extends readonly [

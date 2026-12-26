@@ -62,6 +62,7 @@ describe("space separated input", () => {
     ["foo Bar", ["foo", "Bar"]],
     ["Foo  Bar", ["Foo", "Bar"]],
     ["Hello ", ["Hello"]],
+    ["foo\u00A0", ["foo"]],
     ["foo bar", ["foo bar"]],
   ])(
     "splitByCase(%s) drops trailing whitespace from a part",
@@ -92,6 +93,11 @@ describe("space separated input", () => {
       expect(titleCase(input)).toBe(title);
     },
   );
+
+  test("keeps an empty first part when the input starts with whitespace", () => {
+    expect(splitByCase(" -foo")).toEqual(["", "foo"]);
+    expect(kebabCase(" -foo")).toBe("-foo");
+  });
 });
 
 describe("camelCase", () => {

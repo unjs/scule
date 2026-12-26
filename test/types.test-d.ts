@@ -31,6 +31,9 @@ describe("SplitByCase", () => {
     assertType<SplitByCase<"Hello ">>(["Hello"]);
     assertType<KebabCase<"Hello World">>("hello-world");
     assertType<CamelCase<"Hello World">>("helloWorld");
+    assertType<SplitByCase<"foo\u00A0">>(["foo"]);
+    assertType<KebabCase<"foo\u00A0">>("foo");
+    assertType<KebabCase<" -foo">>("-foo");
   });
 
   test("custom splitters", () => {
