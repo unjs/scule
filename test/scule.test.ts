@@ -36,6 +36,10 @@ describe("splitByCase", () => {
     ["I18nProvider", ["I18n", "Provider"]],
     ["appK8s", ["app", "K8s"]],
     ["K8s", ["K8s"]],
+    ["HTML5 video", ["HTML5 video"]],
+    ["API2:beta", ["API2:beta"]],
+    ["UTF8!", ["UTF8!"]],
+    ["𐐀B", ["𐐀B"]],
     ["FOOBar", ["FOO", "Bar"]],
     ["ALink", ["A", "Link"]],
     // with custom splitters
@@ -92,6 +96,10 @@ describe("kebabCase", () => {
     ["useI18n", "use-i18n"],
     ["I18nProvider", "i18n-provider"],
     ["appK8s", "app-k8s"],
+    ["HTML5 video", "html5 video"],
+    ["API2:beta", "api2:beta"],
+    ["UTF8!", "utf8!"],
+    ["𐐀B", "𐐨b"],
   ])("%s => %s", (input, expected) => {
     expect(kebabCase(input)).toMatchObject(expected);
   });

@@ -72,7 +72,7 @@ export function splitByCase<
           previousUpperCount = 0;
           continue;
         }
-        if (previousUpperCount >= 2) {
+        if (previousUpperCount >= 2 && char !== char.toUpperCase()) {
           parts.push(buff);
           buff = char;
           previousUpper = isUpper;

@@ -18,6 +18,9 @@ describe("SplitByCase", () => {
     expectTypeOf<SplitByCase<`foo${number}`>>().toEqualTypeOf<
       [`foo${number}`]
     >();
+    expectTypeOf<SplitByCase<`foo${bigint}`>>().toEqualTypeOf<
+      [`foo${bigint}`]
+    >();
     expectTypeOf<SplitByCase<"foo", "-", ["pre"]>>().toEqualTypeOf<
       ["prefoo"]
     >();
@@ -28,6 +31,22 @@ describe("SplitByCase", () => {
     expectTypeOf<SplitByCase<"A\u3000b">>().toEqualTypeOf<["A\u3000b"]>();
     expectTypeOf<KebabCase<"A b">>().toEqualTypeOf<"a b">();
     expectTypeOf<KebabCase<"A\u2000b">>().toEqualTypeOf<"a\u2000b">();
+    expectTypeOf<SplitByCase<"HTML5 video">>().toEqualTypeOf<["HTML5 video"]>();
+    expectTypeOf<SplitByCase<"API2:beta">>().toEqualTypeOf<["API2:beta"]>();
+    expectTypeOf<SplitByCase<"UTF8!">>().toEqualTypeOf<["UTF8!"]>();
+    expectTypeOf<KebabCase<"HTML5 video">>().toEqualTypeOf<"html5 video">();
+    expectTypeOf<KebabCase<"API2:beta">>().toEqualTypeOf<"api2:beta">();
+    expectTypeOf<KebabCase<"UTF8!">>().toEqualTypeOf<"utf8!">();
+    expectTypeOf<SplitByCase<"𐐀B">>().toEqualTypeOf<["𐐀B"]>();
+    expectTypeOf<KebabCase<"𐐀B">>().toEqualTypeOf<"𐐨b">();
+    expectTypeOf<SplitByCase<"𐐨B">>().toEqualTypeOf<["𐐨", "B"]>();
+    expectTypeOf<SplitByCase<"API2𐐨">>().toEqualTypeOf<["API2", "𐐨"]>();
+    type Repeat10<S extends string> =
+      `${S}${S}${S}${S}${S}${S}${S}${S}${S}${S}`;
+    type Repeat500AA = Repeat10<
+      Repeat10<`${"aA"}${"aA"}${"aA"}${"aA"}${"aA"}`>
+    >;
+    expectTypeOf<SplitByCase<Repeat500AA>["length"]>().toEqualTypeOf<501>();
     expectTypeOf<SplitByCase<"useI18n">>().toEqualTypeOf<["use", "I18n"]>();
     expectTypeOf<SplitByCase<"I18nProvider">>().toEqualTypeOf<
       ["I18n", "Provider"]
@@ -136,6 +155,8 @@ describe("JoinByCase", () => {
     assertType<JoinByCase<"API2beta", "-">>("api2-beta");
     assertType<JoinByCase<`foo${number}`, "-">>("foo42");
     assertType<KebabCase<`foo${number}`>>("foo42");
+    assertType<KebabCase<`foo${bigint}`>>("foo42");
+    assertType<KebabCase<`foo${bigint}`>>(`foo${42n}`);
   });
 
   test("array", () => {

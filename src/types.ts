@@ -29,9 +29,22 @@ type Whitespace =
 type CharKind = "upper" | "lower" | "none";
 type CharCase = "upper1" | "upper2" | "lower" | "none";
 type SplitterState = "no" | "none";
+type IsUncased<S extends string> =
+  S extends Lowercase<S> ? (S extends Uppercase<S> ? true : false) : false;
+type ConsumeChar<T extends string> = T extends `${infer C1}${infer Rest}`
+  ? IsUncased<C1> extends true
+    ? Rest extends `${infer C2}${infer Tail}`
+      ? IsUncased<C2> extends true
+        ? IsUncased<`${C1}${C2}`> extends false
+          ? [`${C1}${C2}`, Tail]
+          : [C1, Rest]
+        : [C1, Rest]
+      : [C1, Rest]
+    : [C1, Rest]
+  : [];
 type CaseOf<S extends string> = S extends Whitespace
   ? "lower"
-  : S extends Digit | `${number}`
+  : S extends Digit | `${number}` | `${bigint}`
     ? "none"
     : S extends Lowercase<S>
       ? "lower"
@@ -51,9 +64,73 @@ type SeedBuffer<
   Init extends string = "",
   Last extends string = "",
   Case extends CharCase = "none",
-> = S extends `${infer Char}${infer Rest}`
-  ? SeedBuffer<Rest, `${Init}${Last}`, Char, NextCase<CaseOf<Char>, Case>>
-  : [Init, Last, Case];
+> = S extends ""
+  ? [Init, Last, Case]
+  : ConsumeChar<S> extends [
+        infer Char extends string,
+        infer Rest extends string,
+      ]
+    ? SeedBuffer<Rest, `${Init}${Last}`, Char, NextCase<CaseOf<Char>, Case>>
+    : [Init, Last, Case];
+type StepChar<
+  Char extends string,
+  Separator extends string,
+  Parts extends string[],
+  BuffInit extends string,
+  BuffLast extends string,
+  PrevCase extends CharCase,
+  PrevSplitter extends SplitterState,
+> = Char extends Separator
+  ? [[...Parts, `${BuffInit}${BuffLast}`], "", "", "none", PrevSplitter]
+  : PrevSplitter extends "no"
+    ? PrevCase extends "lower"
+      ? CaseOf<Char> extends "upper"
+        ? [[...Parts, `${BuffInit}${BuffLast}`], "", Char, "upper1", "no"]
+        : [
+            Parts,
+            `${BuffInit}${BuffLast}`,
+            Char,
+            NextCase<CaseOf<Char>, PrevCase>,
+            "no",
+          ]
+      : PrevCase extends "upper1" | "upper2"
+        ? CaseOf<Char> extends "lower"
+          ? BuffInit extends ""
+            ? [Parts, `${BuffInit}${BuffLast}`, Char, "lower", "no"]
+            : CaseOf<BuffLast> extends "upper"
+              ? [[...Parts, BuffInit], BuffLast, Char, "lower", "no"]
+              : PrevCase extends "upper2"
+                ? Char extends Uppercase<Char>
+                  ? [Parts, `${BuffInit}${BuffLast}`, Char, "lower", "no"]
+                  : [
+                      [...Parts, `${BuffInit}${BuffLast}`],
+                      "",
+                      Char,
+                      "lower",
+                      "no",
+                    ]
+                : [Parts, `${BuffInit}${BuffLast}`, Char, "lower", "no"]
+          : [
+              Parts,
+              `${BuffInit}${BuffLast}`,
+              Char,
+              NextCase<CaseOf<Char>, PrevCase>,
+              "no",
+            ]
+        : [
+            Parts,
+            `${BuffInit}${BuffLast}`,
+            Char,
+            NextCase<CaseOf<Char>, PrevCase>,
+            "no",
+          ]
+    : [
+        Parts,
+        `${BuffInit}${BuffLast}`,
+        Char,
+        NextCase<CaseOf<Char>, PrevCase>,
+        "no",
+      ];
 type SplitByCaseLoop<
   T extends string,
   Separator extends string,
@@ -62,108 +139,41 @@ type SplitByCaseLoop<
   BuffLast extends string = "",
   PrevCase extends CharCase = "none",
   PrevSplitter extends SplitterState = "none",
-> = T extends `${infer Char}${infer Rest}`
-  ? Char extends Separator
-    ? SplitByCaseLoop<
-        Rest,
+> = T extends ""
+  ? [...Parts, `${BuffInit}${BuffLast}`]
+  : ConsumeChar<T> extends [infer C1 extends string, infer R1 extends string]
+    ? StepChar<
+        C1,
         Separator,
-        [...Parts, `${BuffInit}${BuffLast}`],
-        "",
-        "",
-        "none",
+        Parts,
+        BuffInit,
+        BuffLast,
+        PrevCase,
         PrevSplitter
-      >
-    : PrevSplitter extends "no"
-      ? PrevCase extends "lower"
-        ? CaseOf<Char> extends "upper"
-          ? SplitByCaseLoop<
-              Rest,
-              Separator,
-              [...Parts, `${BuffInit}${BuffLast}`],
-              "",
-              Char,
-              "upper1",
-              "no"
-            >
-          : SplitByCaseLoop<
-              Rest,
-              Separator,
-              Parts,
-              `${BuffInit}${BuffLast}`,
-              Char,
-              NextCase<CaseOf<Char>, PrevCase>,
-              "no"
-            >
-        : PrevCase extends "upper1" | "upper2"
-          ? CaseOf<Char> extends "lower"
-            ? BuffInit extends ""
-              ? SplitByCaseLoop<
-                  Rest,
-                  Separator,
-                  Parts,
-                  `${BuffInit}${BuffLast}`,
-                  Char,
-                  "lower",
-                  "no"
-                >
-              : CaseOf<BuffLast> extends "upper"
-                ? SplitByCaseLoop<
-                    Rest,
-                    Separator,
-                    [...Parts, BuffInit],
-                    BuffLast,
-                    Char,
-                    "lower",
-                    "no"
-                  >
-                : PrevCase extends "upper2"
-                  ? SplitByCaseLoop<
-                      Rest,
-                      Separator,
-                      [...Parts, `${BuffInit}${BuffLast}`],
-                      "",
-                      Char,
-                      "lower",
-                      "no"
-                    >
-                  : SplitByCaseLoop<
-                      Rest,
-                      Separator,
-                      Parts,
-                      `${BuffInit}${BuffLast}`,
-                      Char,
-                      "lower",
-                      "no"
-                    >
-            : SplitByCaseLoop<
-                Rest,
-                Separator,
-                Parts,
-                `${BuffInit}${BuffLast}`,
-                Char,
-                NextCase<CaseOf<Char>, PrevCase>,
-                "no"
-              >
-          : SplitByCaseLoop<
-              Rest,
-              Separator,
-              Parts,
-              `${BuffInit}${BuffLast}`,
-              Char,
-              NextCase<CaseOf<Char>, PrevCase>,
-              "no"
-            >
-      : SplitByCaseLoop<
-          Rest,
-          Separator,
-          Parts,
-          `${BuffInit}${BuffLast}`,
-          Char,
-          NextCase<CaseOf<Char>, PrevCase>,
-          "no"
-        >
-  : T extends ""
-    ? [...Parts, `${BuffInit}${BuffLast}`]
+      > extends [
+        infer P1 extends string[],
+        infer BI1 extends string,
+        infer BL1 extends string,
+        infer PC1 extends CharCase,
+        infer PS1 extends SplitterState,
+      ]
+      ? R1 extends ""
+        ? [...P1, `${BI1}${BL1}`]
+        : ConsumeChar<R1> extends [
+              infer C2 extends string,
+              infer R2 extends string,
+            ]
+          ? StepChar<C2, Separator, P1, BI1, BL1, PC1, PS1> extends [
+              infer P2 extends string[],
+              infer BI2 extends string,
+              infer BL2 extends string,
+              infer PC2 extends CharCase,
+              infer PS2 extends SplitterState,
+            ]
+            ? SplitByCaseLoop<R2, Separator, P2, BI2, BL2, PC2, PS2>
+            : string[]
+          : string[]
+      : string[]
     : string[];
 type CapitalizedWords<
   T extends readonly string[],
