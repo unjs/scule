@@ -36,8 +36,11 @@ export function splitByCase<
   }
 
   let buff = "";
+  let lastChar = "";
+  let buffCount = 0;
 
   let previousUpper: boolean | undefined;
+  let previousUpperCount = 0;
   let previousSplitter: boolean | undefined;
 
   for (const char of str) {
@@ -46,7 +49,10 @@ export function splitByCase<
     if (isSplitter === true) {
       parts.push(buff);
       buff = "";
+      lastChar = "";
+      buffCount = 0;
       previousUpper = undefined;
+      previousUpperCount = 0;
       continue;
     }
 
@@ -56,22 +62,43 @@ export function splitByCase<
       if (previousUpper === false && isUpper === true) {
         parts.push(buff);
         buff = char;
+        lastChar = char;
+        buffCount = 1;
         previousUpper = isUpper;
+        previousUpperCount = 1;
         continue;
       }
       // Case falling edge
-      if (previousUpper === true && isUpper === false && buff.length > 1) {
-        const lastChar = buff.at(-1);
-        parts.push(buff.slice(0, Math.max(0, buff.length - 1)));
-        buff = lastChar + char;
-        previousUpper = isUpper;
-        continue;
+      if (previousUpper === true && isUpper === false && buffCount > 1) {
+        if (isUppercase(lastChar) === true) {
+          parts.push(buff.slice(0, buff.length - lastChar.length));
+          buff = lastChar + char;
+          lastChar = char;
+          buffCount = 2;
+          previousUpper = isUpper;
+          previousUpperCount = 0;
+          continue;
+        }
+        if (previousUpperCount >= 2 && char !== char.toUpperCase()) {
+          parts.push(buff);
+          buff = char;
+          lastChar = char;
+          buffCount = 1;
+          previousUpper = isUpper;
+          previousUpperCount = 0;
+          continue;
+        }
       }
     }
 
     // Normal char
     buff += char;
-    previousUpper = isUpper;
+    lastChar = char;
+    buffCount++;
+    if (isUpper !== undefined) {
+      previousUpper = isUpper;
+      previousUpperCount = isUpper ? previousUpperCount + 1 : 0;
+    }
     previousSplitter = isSplitter;
   }
 
