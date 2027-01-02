@@ -3,12 +3,24 @@ import type {
   SplitByCase,
   PascalCase,
   CamelCase,
+  KebabCase,
   JoinByCase,
 } from "../src/types";
 
 describe("SplitByCase", () => {
   test("types", () => {
     expectTypeOf<SplitByCase<string>>().toEqualTypeOf<string[]>();
+    expectTypeOf<SplitByCase<Uppercase<string>>>().toEqualTypeOf<string[]>();
+    expectTypeOf<SplitByCase<Lowercase<string>>>().toEqualTypeOf<string[]>();
+    expectTypeOf<SplitByCase<string & { __brand: 1 }>>().toEqualTypeOf<
+      string[]
+    >();
+    expectTypeOf<SplitByCase<`foo${number}`>>().toEqualTypeOf<
+      [`foo${number}`]
+    >();
+    expectTypeOf<SplitByCase<"foo", "-", ["pre"]>>().toEqualTypeOf<
+      ["prefoo"]
+    >();
   });
 
   test("default splitters", () => {
@@ -81,6 +93,7 @@ describe("CamelCase", () => {
     assertType<CamelCase<"FooBARb", true>>("fooBaRb");
     assertType<CamelCase<"foo_bar-baz/qux", true>>("fooBarBazQux");
     assertType<CamelCase<"FOO_BAR", true>>("fooBar");
+    assertType<CamelCase<`foo${number}`, true>>("foo42");
   });
 
   test("array", () => {
@@ -101,6 +114,8 @@ describe("JoinByCase", () => {
     assertType<JoinByCase<"foo_bar-baz/qux", "-">>("foo-bar-baz-qux");
     assertType<JoinByCase<"oauth2API", "-">>("oauth2-api");
     assertType<JoinByCase<"API2beta", "-">>("api2-beta");
+    assertType<JoinByCase<`foo${number}`, "-">>("foo42");
+    assertType<KebabCase<`foo${number}`>>("foo42");
   });
 
   test("array", () => {

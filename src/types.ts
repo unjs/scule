@@ -1,22 +1,32 @@
 type Splitter = "-" | "_" | "/" | ".";
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
-type IsUppercase<S extends string> = S extends Digit
-  ? undefined
+type CharCase = "upper" | "lower" | "none";
+type SplitterState = "no" | "none";
+type CaseOf<S extends string> = S extends Digit | `${number}`
+  ? "none"
   : S extends Lowercase<S>
-    ? false
-    : true;
-type NextUpper<
-  IsUpper extends boolean | undefined,
-  PrevUpper extends boolean | undefined,
-> = IsUpper extends undefined ? PrevUpper : IsUpper;
+    ? "lower"
+    : "upper";
+type NextCase<
+  Current extends CharCase,
+  Prev extends CharCase,
+> = Current extends "none" ? Prev : Current;
+type SeedBuffer<
+  S extends string,
+  Init extends string = "",
+  Last extends string = "",
+  Case extends CharCase = "none",
+> = S extends `${infer Char}${infer Rest}`
+  ? SeedBuffer<Rest, `${Init}${Last}`, Char, NextCase<CaseOf<Char>, Case>>
+  : [Init, Last, Case];
 type SplitByCaseLoop<
   T extends string,
   Separator extends string,
   Parts extends string[] = [],
   BuffInit extends string = "",
   BuffLast extends string = "",
-  PrevUpper extends boolean | undefined = undefined,
-  PrevSplitter extends boolean | undefined = undefined,
+  PrevCase extends CharCase = "none",
+  PrevSplitter extends SplitterState = "none",
 > = T extends `${infer Char}${infer Rest}`
   ? Char extends Separator
     ? SplitByCaseLoop<
@@ -25,20 +35,20 @@ type SplitByCaseLoop<
         [...Parts, `${BuffInit}${BuffLast}`],
         "",
         "",
-        undefined,
+        "none",
         PrevSplitter
       >
-    : PrevSplitter extends false
-      ? PrevUpper extends false
-        ? IsUppercase<Char> extends true
+    : PrevSplitter extends "no"
+      ? PrevCase extends "lower"
+        ? CaseOf<Char> extends "upper"
           ? SplitByCaseLoop<
               Rest,
               Separator,
               [...Parts, `${BuffInit}${BuffLast}`],
               "",
               Char,
-              true,
-              false
+              "upper",
+              "no"
             >
           : SplitByCaseLoop<
               Rest,
@@ -46,11 +56,11 @@ type SplitByCaseLoop<
               Parts,
               `${BuffInit}${BuffLast}`,
               Char,
-              NextUpper<IsUppercase<Char>, PrevUpper>,
-              false
+              NextCase<CaseOf<Char>, PrevCase>,
+              "no"
             >
-        : PrevUpper extends true
-          ? IsUppercase<Char> extends false
+        : PrevCase extends "upper"
+          ? CaseOf<Char> extends "lower"
             ? BuffInit extends ""
               ? SplitByCaseLoop<
                   Rest,
@@ -58,18 +68,18 @@ type SplitByCaseLoop<
                   Parts,
                   `${BuffInit}${BuffLast}`,
                   Char,
-                  false,
-                  false
+                  "lower",
+                  "no"
                 >
-              : IsUppercase<BuffLast> extends true
+              : CaseOf<BuffLast> extends "upper"
                 ? SplitByCaseLoop<
                     Rest,
                     Separator,
                     [...Parts, BuffInit],
                     BuffLast,
                     Char,
-                    false,
-                    false
+                    "lower",
+                    "no"
                   >
                 : SplitByCaseLoop<
                     Rest,
@@ -77,8 +87,8 @@ type SplitByCaseLoop<
                     [...Parts, `${BuffInit}${BuffLast}`],
                     "",
                     Char,
-                    false,
-                    false
+                    "lower",
+                    "no"
                   >
             : SplitByCaseLoop<
                 Rest,
@@ -86,8 +96,8 @@ type SplitByCaseLoop<
                 Parts,
                 `${BuffInit}${BuffLast}`,
                 Char,
-                NextUpper<IsUppercase<Char>, PrevUpper>,
-                false
+                NextCase<CaseOf<Char>, PrevCase>,
+                "no"
               >
           : SplitByCaseLoop<
               Rest,
@@ -95,8 +105,8 @@ type SplitByCaseLoop<
               Parts,
               `${BuffInit}${BuffLast}`,
               Char,
-              NextUpper<IsUppercase<Char>, PrevUpper>,
-              false
+              NextCase<CaseOf<Char>, PrevCase>,
+              "no"
             >
       : SplitByCaseLoop<
           Rest,
@@ -104,10 +114,12 @@ type SplitByCaseLoop<
           Parts,
           `${BuffInit}${BuffLast}`,
           Char,
-          NextUpper<IsUppercase<Char>, PrevUpper>,
-          false
+          NextCase<CaseOf<Char>, PrevCase>,
+          "no"
         >
-  : [...Parts, `${BuffInit}${BuffLast}`];
+  : T extends ""
+    ? [...Parts, `${BuffInit}${BuffLast}`]
+    : string[];
 type CapitalizedWords<
   T extends readonly string[],
   Accumulator extends string = "",
@@ -146,7 +158,26 @@ export type SplitByCase<
         ? []
         : Accumulator
       : T extends string
-        ? SplitByCaseLoop<T, Separator>
+        ? Accumulator extends [
+            ...infer InitParts extends string[],
+            infer LastPart extends string,
+          ]
+          ? SeedBuffer<LastPart> extends [
+              infer BuffInit extends string,
+              infer BuffLast extends string,
+              infer PrevCase extends CharCase,
+            ]
+            ? SplitByCaseLoop<
+                T,
+                Separator,
+                InitParts,
+                BuffInit,
+                BuffLast,
+                PrevCase,
+                LastPart extends "" ? "none" : "no"
+              >
+            : string[]
+          : SplitByCaseLoop<T, Separator>
         : string[];
 
 export type JoinByCase<T, Joiner extends string> = string extends T
