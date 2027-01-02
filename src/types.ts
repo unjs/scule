@@ -1,7 +1,33 @@
 type Splitter = "-" | "_" | "/" | ".";
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
-type Whitespace = " " | "\t" | "\n" | "\r" | "\f" | "\v" | "\u00A0" | "\uFEFF";
-type CharCase = "upper" | "lower" | "none";
+type Whitespace =
+  | " "
+  | "\t"
+  | "\n"
+  | "\r"
+  | "\f"
+  | "\v"
+  | "\u00A0"
+  | "\u1680"
+  | "\u2000"
+  | "\u2001"
+  | "\u2002"
+  | "\u2003"
+  | "\u2004"
+  | "\u2005"
+  | "\u2006"
+  | "\u2007"
+  | "\u2008"
+  | "\u2009"
+  | "\u200A"
+  | "\u2028"
+  | "\u2029"
+  | "\u202F"
+  | "\u205F"
+  | "\u3000"
+  | "\uFEFF";
+type CharKind = "upper" | "lower" | "none";
+type CharCase = "upper1" | "upper2" | "lower" | "none";
 type SplitterState = "no" | "none";
 type CaseOf<S extends string> = S extends Whitespace
   ? "lower"
@@ -11,9 +37,15 @@ type CaseOf<S extends string> = S extends Whitespace
       ? "lower"
       : "upper";
 type NextCase<
-  Current extends CharCase,
+  Current extends CharKind,
   Prev extends CharCase,
-> = Current extends "none" ? Prev : Current;
+> = Current extends "none"
+  ? Prev
+  : Current extends "upper"
+    ? Prev extends "upper1" | "upper2"
+      ? "upper2"
+      : "upper1"
+    : "lower";
 type SeedBuffer<
   S extends string,
   Init extends string = "",
@@ -50,7 +82,7 @@ type SplitByCaseLoop<
               [...Parts, `${BuffInit}${BuffLast}`],
               "",
               Char,
-              "upper",
+              "upper1",
               "no"
             >
           : SplitByCaseLoop<
@@ -62,7 +94,7 @@ type SplitByCaseLoop<
               NextCase<CaseOf<Char>, PrevCase>,
               "no"
             >
-        : PrevCase extends "upper"
+        : PrevCase extends "upper1" | "upper2"
           ? CaseOf<Char> extends "lower"
             ? BuffInit extends ""
               ? SplitByCaseLoop<
@@ -84,15 +116,25 @@ type SplitByCaseLoop<
                     "lower",
                     "no"
                   >
-                : SplitByCaseLoop<
-                    Rest,
-                    Separator,
-                    [...Parts, `${BuffInit}${BuffLast}`],
-                    "",
-                    Char,
-                    "lower",
-                    "no"
-                  >
+                : PrevCase extends "upper2"
+                  ? SplitByCaseLoop<
+                      Rest,
+                      Separator,
+                      [...Parts, `${BuffInit}${BuffLast}`],
+                      "",
+                      Char,
+                      "lower",
+                      "no"
+                    >
+                  : SplitByCaseLoop<
+                      Rest,
+                      Separator,
+                      Parts,
+                      `${BuffInit}${BuffLast}`,
+                      Char,
+                      "lower",
+                      "no"
+                    >
             : SplitByCaseLoop<
                 Rest,
                 Separator,

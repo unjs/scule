@@ -24,7 +24,19 @@ describe("SplitByCase", () => {
     expectTypeOf<SplitByCase<"A b">>().toEqualTypeOf<["A b"]>();
     expectTypeOf<SplitByCase<"A\tb">>().toEqualTypeOf<["A\tb"]>();
     expectTypeOf<SplitByCase<"A\nb">>().toEqualTypeOf<["A\nb"]>();
+    expectTypeOf<SplitByCase<"A\u2000b">>().toEqualTypeOf<["A\u2000b"]>();
+    expectTypeOf<SplitByCase<"A\u3000b">>().toEqualTypeOf<["A\u3000b"]>();
     expectTypeOf<KebabCase<"A b">>().toEqualTypeOf<"a b">();
+    expectTypeOf<KebabCase<"A\u2000b">>().toEqualTypeOf<"a\u2000b">();
+    expectTypeOf<SplitByCase<"useI18n">>().toEqualTypeOf<["use", "I18n"]>();
+    expectTypeOf<SplitByCase<"I18nProvider">>().toEqualTypeOf<
+      ["I18n", "Provider"]
+    >();
+    expectTypeOf<SplitByCase<"appK8s">>().toEqualTypeOf<["app", "K8s"]>();
+    expectTypeOf<SplitByCase<"K8s">>().toEqualTypeOf<["K8s"]>();
+    expectTypeOf<KebabCase<"useI18n">>().toEqualTypeOf<"use-i18n">();
+    expectTypeOf<KebabCase<"I18nProvider">>().toEqualTypeOf<"i18n-provider">();
+    expectTypeOf<KebabCase<"appK8s">>().toEqualTypeOf<"app-k8s">();
   });
 
   test("default splitters", () => {
@@ -41,7 +53,11 @@ describe("SplitByCase", () => {
     assertType<SplitByCase<"FOO1Bar">>(["FOO1", "Bar"]);
     assertType<SplitByCase<"123Bar">>(["123", "Bar"]);
     assertType<SplitByCase<"foo-1B">>(["foo", "1B"]);
-    assertType<SplitByCase<"a1B2c">>(["a1", "B2", "c"]);
+    assertType<SplitByCase<"a1B2c">>(["a1", "B2c"]);
+    assertType<SplitByCase<"useI18n">>(["use", "I18n"]);
+    assertType<SplitByCase<"I18nProvider">>(["I18n", "Provider"]);
+    assertType<SplitByCase<"appK8s">>(["app", "K8s"]);
+    assertType<SplitByCase<"K8s">>(["K8s"]);
     assertType<SplitByCase<"fooBar">>(["foo", "Bar"]);
     assertType<SplitByCase<"fooBARBaz">>(["foo", "BAR", "Baz"]);
     assertType<SplitByCase<"FOOBar">>(["FOO", "Bar"]);

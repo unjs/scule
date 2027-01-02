@@ -38,6 +38,7 @@ export function splitByCase<
   let buff = "";
 
   let previousUpper: boolean | undefined;
+  let previousUpperCount = 0;
   let previousSplitter: boolean | undefined;
 
   for (const char of str) {
@@ -47,6 +48,7 @@ export function splitByCase<
       parts.push(buff);
       buff = "";
       previousUpper = undefined;
+      previousUpperCount = 0;
       continue;
     }
 
@@ -57,6 +59,7 @@ export function splitByCase<
         parts.push(buff);
         buff = char;
         previousUpper = isUpper;
+        previousUpperCount = 1;
         continue;
       }
       // Case falling edge
@@ -65,12 +68,17 @@ export function splitByCase<
         if (isUppercase(lastChar) === true) {
           parts.push(buff.slice(0, Math.max(0, buff.length - 1)));
           buff = lastChar + char;
-        } else {
+          previousUpper = isUpper;
+          previousUpperCount = 0;
+          continue;
+        }
+        if (previousUpperCount >= 2) {
           parts.push(buff);
           buff = char;
+          previousUpper = isUpper;
+          previousUpperCount = 0;
+          continue;
         }
-        previousUpper = isUpper;
-        continue;
       }
     }
 
@@ -78,6 +86,7 @@ export function splitByCase<
     buff += char;
     if (isUpper !== undefined) {
       previousUpper = isUpper;
+      previousUpperCount = isUpper ? previousUpperCount + 1 : 0;
     }
     previousSplitter = isSplitter;
   }
