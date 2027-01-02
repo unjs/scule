@@ -29,17 +29,21 @@ type Whitespace =
 type CharKind = "upper" | "lower" | "none";
 type CharCase = "upper1" | "upper2" | "lower" | "none";
 type SplitterState = "no" | "none";
-type IsBroadString<S extends string> = string extends S
-  ? true
-  : Lowercase<string> extends S
+type IsBroadString<S extends string> = S extends `${number}` | `${bigint}`
+  ? false
+  : Record<never, never> extends Record<S, 1>
     ? true
-    : Uppercase<string> extends S
+    : string extends S
       ? true
-      : Capitalize<string> extends S
+      : Lowercase<string> extends S
         ? true
-        : Uncapitalize<string> extends S
+        : Uppercase<string> extends S
           ? true
-          : false;
+          : Capitalize<string> extends S
+            ? true
+            : Uncapitalize<string> extends S
+              ? true
+              : false;
 type IsUncased<S extends string> =
   S extends Lowercase<S> ? (S extends Uppercase<S> ? true : false) : false;
 type ConsumeChar<T extends string> = T extends `${infer C1}${infer Rest}`

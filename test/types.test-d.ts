@@ -50,6 +50,9 @@ describe("SplitByCase", () => {
     expectTypeOf<SplitByCase<`foo${Uppercase<string>}Bar`>>().toEqualTypeOf<
       string[]
     >();
+    type BrandedId = string & { __brand: 1 };
+    expectTypeOf<SplitByCase<`foo${BrandedId}Bar`>>().toEqualTypeOf<string[]>();
+    expectTypeOf<KebabCase<`foo${BrandedId}Bar`>>().toEqualTypeOf<string>();
     expectTypeOf<KebabCase<`foo${string}`>>().toEqualTypeOf<string>();
     expectTypeOf<KebabCase<`foo${string}Bar`>>().toEqualTypeOf<string>();
     expectTypeOf<PascalCase<`foo${string}`>>().toEqualTypeOf<string>();
@@ -172,6 +175,7 @@ describe("JoinByCase", () => {
     assertType<KebabCase<`foo${bigint}`>>(`foo${42n}`);
     assertType<KebabCase<`foo${string}`>>("foo-bar");
     assertType<KebabCase<`foo${string}Bar`>>("foo42-bar");
+    assertType<KebabCase<`foo${string & { __brand: 1 }}Bar`>>("foo42-bar");
     assertType<SplitByCase<`foo${string}Bar`>>(["foo42", "Bar"]);
   });
 
