@@ -40,6 +40,8 @@ describe("splitByCase", () => {
     ["API2:beta", ["API2:beta"]],
     ["UTF8!", ["UTF8!"]],
     ["𐐀B", ["𐐀B"]],
+    ["𐐀b", ["𐐀b"]],
+    ["A𐐀b", ["A", "𐐀b"]],
     ["FOOBar", ["FOO", "Bar"]],
     ["ALink", ["A", "Link"]],
     // with custom splitters
@@ -100,6 +102,8 @@ describe("kebabCase", () => {
     ["API2:beta", "api2:beta"],
     ["UTF8!", "utf8!"],
     ["𐐀B", "𐐨b"],
+    ["𐐀b", "𐐨b"],
+    ["A𐐀b", "a-𐐨b"],
   ])("%s => %s", (input, expected) => {
     expect(kebabCase(input)).toMatchObject(expected);
   });

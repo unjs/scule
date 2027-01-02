@@ -29,18 +29,33 @@ type Whitespace =
 type CharKind = "upper" | "lower" | "none";
 type CharCase = "upper1" | "upper2" | "lower" | "none";
 type SplitterState = "no" | "none";
+type IsBroadString<S extends string> = string extends S
+  ? true
+  : Lowercase<string> extends S
+    ? true
+    : Uppercase<string> extends S
+      ? true
+      : Capitalize<string> extends S
+        ? true
+        : Uncapitalize<string> extends S
+          ? true
+          : false;
 type IsUncased<S extends string> =
   S extends Lowercase<S> ? (S extends Uppercase<S> ? true : false) : false;
 type ConsumeChar<T extends string> = T extends `${infer C1}${infer Rest}`
-  ? IsUncased<C1> extends true
-    ? Rest extends `${infer C2}${infer Tail}`
-      ? IsUncased<C2> extends true
-        ? IsUncased<`${C1}${C2}`> extends false
-          ? [`${C1}${C2}`, Tail]
-          : [C1, Rest]
+  ? IsBroadString<C1> extends true
+    ? []
+    : IsUncased<C1> extends true
+      ? Rest extends `${infer C2}${infer Tail}`
+        ? IsBroadString<C2> extends true
+          ? [C1, Rest]
+          : IsUncased<C2> extends true
+            ? IsUncased<`${C1}${C2}`> extends false
+              ? [`${C1}${C2}`, Tail]
+              : [C1, Rest]
+            : [C1, Rest]
         : [C1, Rest]
       : [C1, Rest]
-    : [C1, Rest]
   : [];
 type CaseOf<S extends string> = S extends Whitespace
   ? "lower"
@@ -71,7 +86,7 @@ type SeedBuffer<
         infer Rest extends string,
       ]
     ? SeedBuffer<Rest, `${Init}${Last}`, Char, NextCase<CaseOf<Char>, Case>>
-    : [Init, Last, Case];
+    : [];
 type StepChar<
   Char extends string,
   Separator extends string,
@@ -179,22 +194,26 @@ type CapitalizedWords<
   T extends readonly string[],
   Accumulator extends string = "",
   Normalize extends boolean | undefined = false,
-> = T extends readonly [infer F extends string, ...infer R extends string[]]
-  ? CapitalizedWords<
-      R,
-      `${Accumulator}${Capitalize<Normalize extends true ? Lowercase<F> : F>}`,
-      Normalize
-    >
-  : Accumulator;
+> = string[] extends T
+  ? string
+  : T extends readonly [infer F extends string, ...infer R extends string[]]
+    ? CapitalizedWords<
+        R,
+        `${Accumulator}${Capitalize<Normalize extends true ? Lowercase<F> : F>}`,
+        Normalize
+      >
+    : Accumulator;
 type JoinLowercaseWords<
   T extends readonly string[],
   Joiner extends string,
   Accumulator extends string = "",
-> = T extends readonly [infer F extends string, ...infer R extends string[]]
-  ? Accumulator extends ""
-    ? JoinLowercaseWords<R, Joiner, `${Accumulator}${Lowercase<F>}`>
-    : JoinLowercaseWords<R, Joiner, `${Accumulator}${Joiner}${Lowercase<F>}`>
-  : Accumulator;
+> = string[] extends T
+  ? string
+  : T extends readonly [infer F extends string, ...infer R extends string[]]
+    ? Accumulator extends ""
+      ? JoinLowercaseWords<R, Joiner, `${Accumulator}${Lowercase<F>}`>
+      : JoinLowercaseWords<R, Joiner, `${Accumulator}${Joiner}${Lowercase<F>}`>
+    : Accumulator;
 
 export type CaseOptions = {
   normalize?: boolean;
@@ -269,7 +288,11 @@ export type CamelCase<
   ? string
   : string[] extends T
     ? string
-    : Uncapitalize<PascalCase<T, Normalize>>;
+    : PascalCase<T, Normalize> extends infer P extends string
+      ? string extends P
+        ? string
+        : Uncapitalize<P>
+      : never;
 
 export type KebabCase<
   T extends string | readonly string[],

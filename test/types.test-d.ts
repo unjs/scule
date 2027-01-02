@@ -39,8 +39,21 @@ describe("SplitByCase", () => {
     expectTypeOf<KebabCase<"UTF8!">>().toEqualTypeOf<"utf8!">();
     expectTypeOf<SplitByCase<"𐐀B">>().toEqualTypeOf<["𐐀B"]>();
     expectTypeOf<KebabCase<"𐐀B">>().toEqualTypeOf<"𐐨b">();
+    expectTypeOf<SplitByCase<"𐐀b">>().toEqualTypeOf<["𐐀b"]>();
+    expectTypeOf<KebabCase<"𐐀b">>().toEqualTypeOf<"𐐨b">();
+    expectTypeOf<SplitByCase<"A𐐀b">>().toEqualTypeOf<["A", "𐐀b"]>();
+    expectTypeOf<KebabCase<"A𐐀b">>().toEqualTypeOf<"a-𐐨b">();
     expectTypeOf<SplitByCase<"𐐨B">>().toEqualTypeOf<["𐐨", "B"]>();
     expectTypeOf<SplitByCase<"API2𐐨">>().toEqualTypeOf<["API2", "𐐨"]>();
+    expectTypeOf<SplitByCase<`foo${string}`>>().toEqualTypeOf<string[]>();
+    expectTypeOf<SplitByCase<`foo${string}Bar`>>().toEqualTypeOf<string[]>();
+    expectTypeOf<SplitByCase<`foo${Uppercase<string>}Bar`>>().toEqualTypeOf<
+      string[]
+    >();
+    expectTypeOf<KebabCase<`foo${string}`>>().toEqualTypeOf<string>();
+    expectTypeOf<KebabCase<`foo${string}Bar`>>().toEqualTypeOf<string>();
+    expectTypeOf<PascalCase<`foo${string}`>>().toEqualTypeOf<string>();
+    expectTypeOf<CamelCase<`foo${string}`>>().toEqualTypeOf<string>();
     type Repeat10<S extends string> =
       `${S}${S}${S}${S}${S}${S}${S}${S}${S}${S}`;
     type Repeat500AA = Repeat10<
@@ -157,6 +170,9 @@ describe("JoinByCase", () => {
     assertType<KebabCase<`foo${number}`>>("foo42");
     assertType<KebabCase<`foo${bigint}`>>("foo42");
     assertType<KebabCase<`foo${bigint}`>>(`foo${42n}`);
+    assertType<KebabCase<`foo${string}`>>("foo-bar");
+    assertType<KebabCase<`foo${string}Bar`>>("foo42-bar");
+    assertType<SplitByCase<`foo${string}Bar`>>(["foo42", "Bar"]);
   });
 
   test("array", () => {
