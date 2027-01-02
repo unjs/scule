@@ -1,18 +1,113 @@
 type Splitter = "-" | "_" | "/" | ".";
-type FirstOfString<S extends string> = S extends `${infer F}${string}`
-  ? F
-  : never;
-type RemoveFirstOfString<S extends string> = S extends `${string}${infer R}`
-  ? R
-  : never;
-type IsUpper<S extends string> = S extends Uppercase<S> ? true : false;
-type IsLower<S extends string> = S extends Lowercase<S> ? true : false;
-type SameLetterCase<X extends string, Y extends string> =
-  IsUpper<X> extends IsUpper<Y>
-    ? true
-    : IsLower<X> extends IsLower<Y>
-      ? true
-      : false;
+type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+type IsUppercase<S extends string> = S extends Digit
+  ? undefined
+  : S extends Lowercase<S>
+    ? false
+    : true;
+type NextUpper<
+  IsUpper extends boolean | undefined,
+  PrevUpper extends boolean | undefined,
+> = IsUpper extends undefined ? PrevUpper : IsUpper;
+type SplitByCaseLoop<
+  T extends string,
+  Separator extends string,
+  Parts extends string[] = [],
+  BuffInit extends string = "",
+  BuffLast extends string = "",
+  PrevUpper extends boolean | undefined = undefined,
+  PrevSplitter extends boolean | undefined = undefined,
+> = T extends `${infer Char}${infer Rest}`
+  ? Char extends Separator
+    ? SplitByCaseLoop<
+        Rest,
+        Separator,
+        [...Parts, `${BuffInit}${BuffLast}`],
+        "",
+        "",
+        undefined,
+        PrevSplitter
+      >
+    : PrevSplitter extends false
+      ? PrevUpper extends false
+        ? IsUppercase<Char> extends true
+          ? SplitByCaseLoop<
+              Rest,
+              Separator,
+              [...Parts, `${BuffInit}${BuffLast}`],
+              "",
+              Char,
+              true,
+              false
+            >
+          : SplitByCaseLoop<
+              Rest,
+              Separator,
+              Parts,
+              `${BuffInit}${BuffLast}`,
+              Char,
+              NextUpper<IsUppercase<Char>, PrevUpper>,
+              false
+            >
+        : PrevUpper extends true
+          ? IsUppercase<Char> extends false
+            ? BuffInit extends ""
+              ? SplitByCaseLoop<
+                  Rest,
+                  Separator,
+                  Parts,
+                  `${BuffInit}${BuffLast}`,
+                  Char,
+                  false,
+                  false
+                >
+              : IsUppercase<BuffLast> extends true
+                ? SplitByCaseLoop<
+                    Rest,
+                    Separator,
+                    [...Parts, BuffInit],
+                    BuffLast,
+                    Char,
+                    false,
+                    false
+                  >
+                : SplitByCaseLoop<
+                    Rest,
+                    Separator,
+                    [...Parts, `${BuffInit}${BuffLast}`],
+                    "",
+                    Char,
+                    false,
+                    false
+                  >
+            : SplitByCaseLoop<
+                Rest,
+                Separator,
+                Parts,
+                `${BuffInit}${BuffLast}`,
+                Char,
+                NextUpper<IsUppercase<Char>, PrevUpper>,
+                false
+              >
+          : SplitByCaseLoop<
+              Rest,
+              Separator,
+              Parts,
+              `${BuffInit}${BuffLast}`,
+              Char,
+              NextUpper<IsUppercase<Char>, PrevUpper>,
+              false
+            >
+      : SplitByCaseLoop<
+          Rest,
+          Separator,
+          Parts,
+          `${BuffInit}${BuffLast}`,
+          Char,
+          NextUpper<IsUppercase<Char>, PrevUpper>,
+          false
+        >
+  : [...Parts, `${BuffInit}${BuffLast}`];
 type CapitalizedWords<
   T extends readonly string[],
   Accumulator extends string = "",
@@ -34,11 +129,6 @@ type JoinLowercaseWords<
     : JoinLowercaseWords<R, Joiner, `${Accumulator}${Joiner}${Lowercase<F>}`>
   : Accumulator;
 
-type LastOfArray<T extends any[]> = T extends [...any, infer R] ? R : never;
-type RemoveLastOfArray<T extends any[]> = T extends [...infer F, any]
-  ? F
-  : never;
-
 export type CaseOptions = {
   normalize?: boolean;
 };
@@ -49,55 +139,15 @@ export type SplitByCase<
   Accumulator extends unknown[] = [],
 > = string extends Separator
   ? string[]
-  : T extends `${infer F}${infer R}`
-    ? [LastOfArray<Accumulator>] extends [never]
-      ? SplitByCase<R, Separator, [F]>
-      : LastOfArray<Accumulator> extends string
-        ? R extends ""
-          ? SplitByCase<
-              R,
-              Separator,
-              [
-                ...RemoveLastOfArray<Accumulator>,
-                `${LastOfArray<Accumulator>}${F}`,
-              ]
-            >
-          : SameLetterCase<F, FirstOfString<R>> extends true
-            ? F extends Separator
-              ? FirstOfString<R> extends Separator
-                ? SplitByCase<R, Separator, [...Accumulator, ""]>
-                : IsUpper<FirstOfString<R>> extends true
-                  ? SplitByCase<
-                      RemoveFirstOfString<R>,
-                      Separator,
-                      [...Accumulator, FirstOfString<R>]
-                    >
-                  : SplitByCase<R, Separator, [...Accumulator, ""]>
-              : SplitByCase<
-                  R,
-                  Separator,
-                  [
-                    ...RemoveLastOfArray<Accumulator>,
-                    `${LastOfArray<Accumulator>}${F}`,
-                  ]
-                >
-            : IsLower<F> extends true
-              ? SplitByCase<
-                  RemoveFirstOfString<R>,
-                  Separator,
-                  [
-                    ...RemoveLastOfArray<Accumulator>,
-                    `${LastOfArray<Accumulator>}${F}`,
-                    FirstOfString<R>,
-                  ]
-                >
-              : SplitByCase<R, Separator, [...Accumulator, F]>
-        : never
-    : Accumulator extends []
-      ? T extends ""
+  : string extends T
+    ? string[]
+    : T extends ""
+      ? Accumulator extends []
         ? []
-        : string[]
-      : Accumulator;
+        : Accumulator
+      : T extends string
+        ? SplitByCaseLoop<T, Separator>
+        : string[];
 
 export type JoinByCase<T, Joiner extends string> = string extends T
   ? string

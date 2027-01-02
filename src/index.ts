@@ -62,8 +62,13 @@ export function splitByCase<
       // Case falling edge
       if (previousUpper === true && isUpper === false && buff.length > 1) {
         const lastChar = buff.at(-1);
-        parts.push(buff.slice(0, Math.max(0, buff.length - 1)));
-        buff = lastChar + char;
+        if (isUppercase(lastChar) === true) {
+          parts.push(buff.slice(0, Math.max(0, buff.length - 1)));
+          buff = lastChar + char;
+        } else {
+          parts.push(buff);
+          buff = char;
+        }
         previousUpper = isUpper;
         continue;
       }
@@ -71,7 +76,9 @@ export function splitByCase<
 
     // Normal char
     buff += char;
-    previousUpper = isUpper;
+    if (isUpper !== undefined) {
+      previousUpper = isUpper;
+    }
     previousSplitter = isSplitter;
   }
 

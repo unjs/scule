@@ -17,6 +17,15 @@ describe("SplitByCase", () => {
     assertType<SplitByCase<"foo_bar-baz/qux">>(["foo", "bar", "baz", "qux"]);
     assertType<SplitByCase<"foo--bar-Baz">>(["foo", "", "bar", "Baz"]);
     assertType<SplitByCase<"foo123-bar">>(["foo123", "bar"]);
+    assertType<SplitByCase<"foo1B">>(["foo1", "B"]);
+    assertType<SplitByCase<"oauth2API">>(["oauth2", "API"]);
+    assertType<SplitByCase<"FOO123bar">>(["FOO123", "bar"]);
+    assertType<SplitByCase<"API2beta">>(["API2", "beta"]);
+    assertType<SplitByCase<"foo123Bar">>(["foo123", "Bar"]);
+    assertType<SplitByCase<"FOO1Bar">>(["FOO1", "Bar"]);
+    assertType<SplitByCase<"123Bar">>(["123", "Bar"]);
+    assertType<SplitByCase<"foo-1B">>(["foo", "1B"]);
+    assertType<SplitByCase<"a1B2c">>(["a1", "B2", "c"]);
     assertType<SplitByCase<"fooBar">>(["foo", "Bar"]);
     assertType<SplitByCase<"fooBARBaz">>(["foo", "BAR", "Baz"]);
     assertType<SplitByCase<"FOOBar">>(["FOO", "Bar"]);
@@ -90,6 +99,8 @@ describe("JoinByCase", () => {
     assertType<JoinByCase<"foo", "-">>("foo");
     assertType<JoinByCase<"FooBARb", "-">>("foo-ba-rb");
     assertType<JoinByCase<"foo_bar-baz/qux", "-">>("foo-bar-baz-qux");
+    assertType<JoinByCase<"oauth2API", "-">>("oauth2-api");
+    assertType<JoinByCase<"API2beta", "-">>("api2-beta");
   });
 
   test("array", () => {

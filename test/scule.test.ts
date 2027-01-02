@@ -23,6 +23,15 @@ describe("splitByCase", () => {
     ["foo--bar-Baz", ["foo", "", "bar", "Baz"]],
     ["FOO_BAR", ["FOO", "BAR"]],
     ["foo123-bar", ["foo123", "bar"]],
+    ["foo1B", ["foo1", "B"]],
+    ["oauth2API", ["oauth2", "API"]],
+    ["FOO123bar", ["FOO123", "bar"]],
+    ["API2beta", ["API2", "beta"]],
+    ["foo123Bar", ["foo123", "Bar"]],
+    ["FOO1Bar", ["FOO1", "Bar"]],
+    ["123Bar", ["123", "Bar"]],
+    ["foo-1B", ["foo", "1B"]],
+    ["a1B2c", ["a1", "B2", "c"]],
     ["FOOBar", ["FOO", "Bar"]],
     ["ALink", ["A", "Link"]],
     // with custom splitters
@@ -74,6 +83,8 @@ describe("kebabCase", () => {
     ["FooBAR", "foo-bar"],
     ["ALink", "a-link"],
     ["FOO_BAR", "foo-bar"],
+    ["oauth2API", "oauth2-api"],
+    ["API2beta", "api2-beta"],
   ])("%s => %s", (input, expected) => {
     expect(kebabCase(input)).toMatchObject(expected);
   });
