@@ -1,12 +1,15 @@
 type Splitter = "-" | "_" | "/" | ".";
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+type Whitespace = " " | "\t" | "\n" | "\r" | "\f" | "\v" | "\u00A0" | "\uFEFF";
 type CharCase = "upper" | "lower" | "none";
 type SplitterState = "no" | "none";
-type CaseOf<S extends string> = S extends Digit | `${number}`
-  ? "none"
-  : S extends Lowercase<S>
-    ? "lower"
-    : "upper";
+type CaseOf<S extends string> = S extends Whitespace
+  ? "lower"
+  : S extends Digit | `${number}`
+    ? "none"
+    : S extends Lowercase<S>
+      ? "lower"
+      : "upper";
 type NextCase<
   Current extends CharCase,
   Prev extends CharCase,

@@ -21,6 +21,10 @@ describe("SplitByCase", () => {
     expectTypeOf<SplitByCase<"foo", "-", ["pre"]>>().toEqualTypeOf<
       ["prefoo"]
     >();
+    expectTypeOf<SplitByCase<"A b">>().toEqualTypeOf<["A b"]>();
+    expectTypeOf<SplitByCase<"A\tb">>().toEqualTypeOf<["A\tb"]>();
+    expectTypeOf<SplitByCase<"A\nb">>().toEqualTypeOf<["A\nb"]>();
+    expectTypeOf<KebabCase<"A b">>().toEqualTypeOf<"a b">();
   });
 
   test("default splitters", () => {
